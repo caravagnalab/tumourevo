@@ -65,6 +65,7 @@ workflow SUBCLONAL_DECONVOLUTION {
           [meta, fit, [], [], []]
         }
         PLOT_DECONVOLUTION_MOBSTER(input_plot)
+        ch_versions = ch_versions.mix(PLOT_DECONVOLUTION_MOBSTER.out.versions)
     }
 
     if (params.tools && params.tools.split(",").contains("viber")) {
@@ -80,7 +81,7 @@ workflow SUBCLONAL_DECONVOLUTION {
         }
         ch_versions = ch_versions.mix(CTREE_VIBER.out.versions)
         ch_versions = ch_versions.mix(SAMPLES_TREE_VIBER.out.versions)
-        
+
         viber_results = VIBER.out.viber_rds
         viber_results_heuristic = VIBER.out.viber_heuristic_rds
         viber_pdf = VIBER.out.viber_report_pdf
@@ -99,6 +100,7 @@ workflow SUBCLONAL_DECONVOLUTION {
           }
         }
         PLOT_DECONVOLUTION_VIBER(input_plot)
+        ch_versions = ch_versions.mix(PLOT_DECONVOLUTION_VIBER.out.versions)
     }
 
     if (params.tools && params.tools.split(",").contains("pyclone-vi")) {
@@ -106,7 +108,7 @@ workflow SUBCLONAL_DECONVOLUTION {
         PYCLONEVI(FORMATTER.out.out_data)
         CTREE_PYCLONEVI(PYCLONEVI.out.ctree_input)
         SAMPLES_TREE_PYCLONEVI(CTREE_PYCLONEVI.out.ctree_rds)
-        
+
         ch_versions = ch_versions.mix(FORMATTER.out.versions)
         ch_versions = ch_versions.mix(PYCLONEVI.out.versions_pyclonevi)
         ch_versions = ch_versions.mix(CTREE_PYCLONEVI.out.versions)
@@ -124,6 +126,7 @@ workflow SUBCLONAL_DECONVOLUTION {
           [meta, [], [], table, fit]
         }
         PLOT_DECONVOLUTION_PYCLONE(input_plot)
+        ch_versions = ch_versions.mix(PLOT_DECONVOLUTION_PYCLONE.out.versions)
     }
 
     emit:

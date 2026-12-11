@@ -110,6 +110,7 @@ workflow GENOME_INTERPRETER {
           .combine(results_sigprofiler_ch, by: 0)
 
       SUBCLONAL_INTERPRETATION(subclonal_input)
+      ch_versions = ch_versions.mix(SUBCLONAL_INTERPRETATION.out.versions)
       report_score = SUBCLONAL_INTERPRETATION.out.report_score
       report_signature = SUBCLONAL_INTERPRETATION.out.report_signature
 
@@ -126,6 +127,7 @@ workflow GENOME_INTERPRETER {
             [meta, rds_score, rds_sig, viber, pyclone]
         }
       PLOT_CLONE_TREE(input_clone_tree)
+      ch_versions = ch_versions.mix(PLOT_CLONE_TREE.out.versions)
   }
 
     join_cnaqc_out = join_cnaqc_out.map{ meta, rds, samples ->
