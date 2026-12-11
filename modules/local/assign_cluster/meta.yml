@@ -1,0 +1,37 @@
+name: assign_cluster
+description: Assign mutational signatures to clusters using SigProfiler.
+keywords:
+  - tumour evolution
+input:
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - table:
+        type: file
+        description: Table. File input.
+    - meta2:
+        type: map
+        description: Sample metadata.
+    - results:
+        type: file
+        description: Results. File input.
+    - genome_installed_path:
+        type: file
+        description: Genome installed path. File input.
+  - tool:
+      type: value
+      description: Tool.
+output:
+  results_sigprofiler:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - ${meta.dataset}*:
+          type: file
+          description: Output file for results_sigprofiler.
+          pattern: ${meta.dataset}*
+  versions:
+    - versions.yml:
+        type: file
+        description: Output file for versions.
+        pattern: versions.yml

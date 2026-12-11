@@ -12,7 +12,7 @@ process CNA2CNAQC {
     tuple val(meta), path(cna_segs), path(cna_extra)
 
     output:
-    tuple val(meta), path("*.rds"),                            emit: rds
+    tuple val(meta), path("*_cna.rds"),                            emit: rds
     path "versions.yml",                                       emit: versions
 
     when:
@@ -24,11 +24,14 @@ process CNA2CNAQC {
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.rds
+    touch ${prefix}_cna.rds
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        cnaqc: \$(Rscript -e "cat(as.character(packageVersion('CNAqc')))")
+        R: \$(Rscript -e "cat(as.character(getRversion()))")
+        readr: \$(Rscript -e "cat(as.character(packageVersion('readr')))")
+        dplyr: \$(Rscript -e "cat(as.character(packageVersion('dplyr')))")
+        ${meta.cna_caller == 'facets' ? 'vcfR: $(Rscript -e "cat(as.character(packageVersion(\'vcfR\')))" )' : ''}
     END_VERSIONS
     """
 }

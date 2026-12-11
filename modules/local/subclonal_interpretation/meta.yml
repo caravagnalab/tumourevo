@@ -1,0 +1,52 @@
+name: subclonal_interpretation
+description: Summarise subclonal scores and mutational signatures.
+keywords:
+  - tumour evolution
+input:
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - mutation_tables:
+        type: file
+        description: Mutation tables. File input.
+    - results_sigprofiler:
+        type: file
+        description: Results sigprofiler. File input.
+output:
+  report_score:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_scores_clusters.pdf":
+          type: file
+          description: Output file for report_score.
+          pattern: "*_scores_clusters.pdf"
+  report_signature:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_signature_clusters.pdf":
+          type: file
+          description: Output file for report_signature.
+          pattern: "*_signature_clusters.pdf"
+  rds_score:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_scores.rds":
+          type: file
+          description: Output file for rds_score.
+          pattern: "*_scores.rds"
+  rds_signature:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_table_signature.rds":
+          type: file
+          description: Output file for rds_signature.
+          pattern: "*_table_signature.rds"
+  versions:
+    - versions.yml:
+        type: file
+        description: Output file for versions.
+        pattern: versions.yml

@@ -303,3 +303,15 @@ if (length(plt_viber) == 1){
   ggsave(plot = viber, filename=paste0(opt[["prefix"]], "_deconvolution_viber.png"), width = 8, height = hg*3, units = 'in', limitsize = FALSE)
 
 }
+
+
+# Record the versions used by this process.
+f = file("versions.yml", "w")
+writeLines(paste0('"', "$task.process", '":'), f)
+writeLines(paste("    R:", as.character(getRversion())), f)
+writeLines(paste("    tidyverse:", as.character(packageVersion("tidyverse"))), f)
+writeLines(paste("    ggplot2:", as.character(packageVersion("ggplot2"))), f)
+writeLines(paste("    RColorBrewer:", as.character(packageVersion("RColorBrewer"))), f)
+writeLines(paste("    patchwork:", as.character(packageVersion("patchwork"))), f)
+writeLines(paste("    ggrepel:", as.character(packageVersion("ggrepel"))), f)
+close(f)

@@ -1,0 +1,34 @@
+name: plot_clone_tree
+description: Plot clone trees with cluster scores and signature information.
+keywords:
+  - tumour evolution
+input:
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - rds_score:
+        type: file
+        description: Rds score. File input.
+    - rds_signature:
+        type: file
+        description: Rds signature. File input.
+    - rds_ctree_viber:
+        type: file
+        description: Rds ctree viber. File input.
+    - rds_ctree_pyclone:
+        type: file
+        description: Rds ctree pyclone. File input.
+output:
+  plot:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*.pdf":
+          type: file
+          description: Output file for plot.
+          pattern: "*.pdf"
+  versions:
+    - versions.yml:
+        type: file
+        description: Output file for versions.
+        pattern: versions.yml

@@ -37,7 +37,7 @@ process QC_BY_CHR {
     "${task.process}":
         cnaqc: \$(Rscript -e "library(CNAqc); cat(as.character(packageVersion('CNAqc')))")
         dplyr: \$(Rscript -e "library(dplyr); cat(as.character(packageVersion('dplyr')))")
-        dplyr: \$(Rscript -e "library(gridExtra); cat(as.character(packageVersion('gridExtra')))")
+        gridExtra: \$(Rscript -e "library(gridExtra); cat(as.character(packageVersion('gridExtra')))")
     END_VERSIONS
     """
 }

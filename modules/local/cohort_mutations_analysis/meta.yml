@@ -1,0 +1,41 @@
+name: cohort_mutations_analysis
+description: Generate cohort mutation and tumour mutational burden plots.
+keywords:
+  - tumour evolution
+input:
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - join_cnaqc:
+        type: file
+        description: Join cnaqc. File input.
+    - cnaqc_patients:
+        type: value
+        description: Cnaqc patients.
+    - tmb_rds:
+        type: file
+        description: Tmb rds. File input.
+    - tmb_patients:
+        type: value
+        description: Tmb patients.
+    - maf:
+        type: file
+        description: Maf. File input.
+output:
+  mutation_report:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_oncoprint_tmb.pdf":
+          type: file
+          description: Output file for mutation_report.
+          pattern: "*_oncoprint_tmb.pdf"
+      - "*_tmb.pdf":
+          type: file
+          description: Output file for mutation_report.
+          pattern: "*_tmb.pdf"
+  versions:
+    - versions.yml:
+        type: file
+        description: Output file for versions.
+        pattern: versions.yml

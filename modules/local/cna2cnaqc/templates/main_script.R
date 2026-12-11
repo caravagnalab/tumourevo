@@ -107,11 +107,13 @@ stop('Copy Number Caller not supported.')
 
 saveRDS(object = CNA, file = paste0(opt[["prefix"]], "_cna.rds"))
 
-# version export
-f = file("versions.yml","w")
-readr_version = sessionInfo()\$otherPkgs\$readr\$Version
-dplyr_version = sessionInfo()\$otherPkgs\$dplyr\$Version
-writeLines(paste0('"', "$task.process", '"', ":"), f)
-writeLines(paste("    readr:", readr_version), f)
-writeLines(paste("    dplyr:", dplyr_version), f)
+# Record the versions of R and packages used for this caller.
+f = file("versions.yml", "w")
+writeLines(paste0('"', "$task.process", '":'), f)
+writeLines(paste("    R:", as.character(getRversion())), f)
+writeLines(paste("    readr:", as.character(packageVersion("readr"))), f)
+writeLines(paste("    dplyr:", as.character(packageVersion("dplyr"))), f)
+if ("$meta.cna_caller" == "facets") {
+    writeLines(paste("    vcfR:", as.character(packageVersion("vcfR"))), f)
+}
 close(f)

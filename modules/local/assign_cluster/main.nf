@@ -135,6 +135,7 @@ process ASSIGN_CLUSTER {
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
+    mkdir -p "${meta.dataset}_sigprofiler"
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

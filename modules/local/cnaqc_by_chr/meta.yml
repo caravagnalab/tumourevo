@@ -1,77 +1,44 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-# # TODO nf-core: Add a description of the module and list keywords
-name: "cnaqcbychr"
-description: write your description here
+name: cnaqc_by_chr
+description: Calculate chromosome-level quality control from CNAqc results.
 keywords:
-  - sort
-  - example
-  - genomics
-tools:
-  ## TODO nf-core: Add a description and other details for the software below
-  - "cnaqcbychr":
-      description: ""
-      homepage: ""
-      documentation: ""
-      tool_dev_url: ""
-      doi: ""
-      licence: null
-      identifier: null
-
+  - tumour evolution
 input:
-  ### TODO nf-core: Add a description of all of the variables used as input
   - - meta:
         type: map
-        description: |
-          Groovy Map containing sample information
-          e.g. `[ id:'sample1' ]`
-    - bam:
+        description: Sample metadata.
+    - cnaqc_rds:
         type: file
-        description: Sorted BAM/CRAM/SAM file
-        pattern: "*.{bam,cram,sam}"
-        ontologies:
-          - edam: "http://edamontology.org/format_2572" # BAM
-          - edam: "http://edamontology.org/format_2573" # CRAM
-          - edam: "http://edamontology.org/format_3462" # SAM
-
+        description: Cnaqc rds. File input.
+    - tumour_sample:
+        type: value
+        description: Tumour sample.
 output:
-  ### TODO nf-core: Add a description of all of the variables used as output
-  bam:
+  qc_rds:
     - - meta:
           type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:'sample1' ]`
-      - "*.bam":
+          description: Sample metadata.
+      - "*_by_chr_qc.rds":
           type: file
-          description: Sorted BAM/CRAM/SAM file
-          pattern: "*.{bam,cram,sam}"
-          ontologies:
-            - edam: "http://edamontology.org/format_2572" # BAM
-            - edam: "http://edamontology.org/format_2573" # CRAM
-            - edam: "http://edamontology.org/format_3462" # SAM
-  versions_cnaqcbychr:
-    - - "${task.process}":
-          type: string
-          description: The name of the process
-      - "cnaqcbychr":
-          type: string
-          description: The name of the tool
-      - "cnaqcbychr --version":
-          type: eval
-          description: The expression to obtain the version of the tool
-
-topics:
+          description: Output file for qc_rds.
+          pattern: "*_by_chr_qc.rds"
+  plot_qc_by_chr:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_by_chr_qc_plot.rds":
+          type: file
+          description: Output file for plot_qc_by_chr.
+          pattern: "*_by_chr_qc_plot.rds"
+  plot_pdf_qc_by_chr:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_by_chr_qc.pdf":
+          type: file
+          description: Output file for plot_pdf_qc_by_chr.
+          pattern: "*_by_chr_qc.pdf"
   versions:
-    - - ${task.process}:
-          type: string
-          description: The name of the process
-      - cnaqcbychr:
-          type: string
-          description: The name of the tool
-      - cnaqcbychr --version:
-          type: eval
-          description: The expression to obtain the version of the tool
-authors:
-  - "@vvvirgy"
-maintainers:
-  - "@vvvirgy"
+    - versions.yml:
+        type: file
+        description: Output file for versions.
+        pattern: versions.yml

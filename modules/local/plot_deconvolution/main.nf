@@ -14,6 +14,8 @@ process PLOT_DECONVOLUTION {
     tuple val(meta), path("*.pdf"), optional: true, emit: plot_pdf
     tuple val(meta), path("*.png"), optional: true, emit: plot_png
 
+    path "versions.yml", emit: versions
+
     script:
     def args = task.ext.args ?: ""
     def prefix = task.ext.prefix ?: "${meta.id}"
@@ -25,6 +27,17 @@ process PLOT_DECONVOLUTION {
     def prefix = task.ext.prefix ?: "${meta.id}"
 
     """
-    touch ${prefix}.pdf
+    touch ${prefix}_deconvolution_mobster.pdf
+    touch ${prefix}_deconvolution_pyclonevi.png
+
+    cat <<-END_VERSIONS > versions.yml
+    "${task.process}":
+        R: \$(Rscript -e "cat(as.character(getRversion()))")
+        tidyverse: \$(Rscript -e "cat(as.character(packageVersion('tidyverse')))")
+        ggplot2: \$(Rscript -e "cat(as.character(packageVersion('ggplot2')))")
+        RColorBrewer: \$(Rscript -e "cat(as.character(packageVersion('RColorBrewer')))")
+        patchwork: \$(Rscript -e "cat(as.character(packageVersion('patchwork')))")
+        ggrepel: \$(Rscript -e "cat(as.character(packageVersion('ggrepel')))")
+    END_VERSIONS
     """
 }

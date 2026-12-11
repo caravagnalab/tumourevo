@@ -16,6 +16,8 @@ process SUBCLONAL_INTERPRETATION {
     tuple val(meta), path("*_scores.rds"), emit: rds_score
     tuple val(meta), path("*_table_signature.rds"), emit: rds_signature
 
+    path "versions.yml", emit: versions
+
     script:
     def args = task.ext.args ?: ""
     def prefix = task.ext.prefix ?: "${meta.id}"
@@ -30,6 +32,14 @@ process SUBCLONAL_INTERPRETATION {
     touch ${prefix}_scores_clusters.pdf
     touch ${prefix}_signature_clusters.pdf
     touch ${prefix}_scores.rds
-    touch ${prefix}_table_signature
+    touch ${prefix}_table_signature.rds
+
+    cat <<-END_VERSIONS > versions.yml
+    "${task.process}":
+        R: \$(Rscript -e "cat(as.character(getRversion()))")
+        tidyverse: \$(Rscript -e "cat(as.character(packageVersion('tidyverse')))")
+        ggplot2: \$(Rscript -e "cat(as.character(packageVersion('ggplot2')))")
+        RColorBrewer: \$(Rscript -e "cat(as.character(packageVersion('RColorBrewer')))")
+    END_VERSIONS
     """
 }

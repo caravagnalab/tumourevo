@@ -1,0 +1,41 @@
+name: cohort_signatures
+description: Summarise mutational signatures across a cohort.
+keywords:
+  - tumour evolution
+input:
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - all_fit:
+        type: file
+        description: All fit. File input.
+output:
+  report_cohort_signatures:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*.pdf":
+          type: file
+          description: Output file for report_cohort_signatures.
+          pattern: "*.pdf"
+  rds_cohort_signatures:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*.rds":
+          type: file
+          description: Output file for rds_cohort_signatures.
+          pattern: "*.rds"
+  table_cohort_signatures:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*.txt":
+          type: file
+          description: Output file for table_cohort_signatures.
+          pattern: "*.txt"
+  versions:
+    - versions.yml:
+        type: file
+        description: Output file for versions.
+        pattern: versions.yml

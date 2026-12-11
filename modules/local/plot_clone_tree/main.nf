@@ -13,6 +13,8 @@ process PLOT_CLONE_TREE {
     output:
     tuple val(meta), path("*.pdf"), emit: plot
 
+    path "versions.yml", emit: versions
+
     script:
     def args = task.ext.args ?: ""
     def prefix = task.ext.prefix ?: "${meta.id}"
@@ -25,5 +27,18 @@ process PLOT_CLONE_TREE {
 
     """
     touch ${prefix}.pdf
+
+    cat <<-END_VERSIONS > versions.yml
+    "${task.process}":
+        R: \$(Rscript -e "cat(as.character(getRversion()))")
+        tidyverse: \$(Rscript -e "cat(as.character(packageVersion('tidyverse')))")
+        ggplot2: \$(Rscript -e "cat(as.character(packageVersion('ggplot2')))")
+        ggraph: \$(Rscript -e "cat(as.character(packageVersion('ggraph')))")
+        igraph: \$(Rscript -e "cat(as.character(packageVersion('igraph')))")
+        RColorBrewer: \$(Rscript -e "cat(as.character(packageVersion('RColorBrewer')))")
+        ggforce: \$(Rscript -e "cat(as.character(packageVersion('ggforce')))")
+        ggrepel: \$(Rscript -e "cat(as.character(packageVersion('ggrepel')))")
+        ggnewscale: \$(Rscript -e "cat(as.character(packageVersion('ggnewscale')))")
+    END_VERSIONS
     """
 }

@@ -1,0 +1,30 @@
+name: cna2cnaqc
+description: Convert copy-number calls and purity and ploidy estimates to an RDS object.
+keywords:
+  - copy number
+  - purity
+  - ploidy
+input:
+  - - meta:
+        type: map
+        description: Sample metadata, including id and cna_caller (sequenza, ASCAT, Battenberg or facets).
+    - cna_segs:
+        type: file
+        description: Caller-specific segment data; a VCF file for FACETS and a tabular file for the other callers.
+    - cna_extra:
+        type: file
+        description: Caller-specific purity and ploidy estimates; required as an input but not read by the FACETS parser.
+output:
+  rds:
+    - - meta:
+          type: map
+          description: Sample metadata passed through from the input.
+      - "*_cna.rds":
+          type: file
+          description: R list containing segments, purity and ploidy.
+          pattern: "*_cna.rds"
+  versions:
+    - versions.yml:
+        type: file
+        description: Versions of R and the packages used by the selected caller.
+        pattern: versions.yml

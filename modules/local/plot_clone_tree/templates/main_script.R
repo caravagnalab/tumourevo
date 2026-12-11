@@ -405,3 +405,18 @@ if ("$rds_ctree_viber" != ''){
     ggsave(plt, filename=paste0(opt[["prefix"]], "_tree_viber_",sign_type,".pdf"), width = 5, height = 6, units = 'in')
   }
 }
+
+
+# Record the versions used by this process.
+f = file("versions.yml", "w")
+writeLines(paste0('"', "$task.process", '":'), f)
+writeLines(paste("    R:", as.character(getRversion())), f)
+writeLines(paste("    tidyverse:", as.character(packageVersion("tidyverse"))), f)
+writeLines(paste("    ggplot2:", as.character(packageVersion("ggplot2"))), f)
+writeLines(paste("    ggraph:", as.character(packageVersion("ggraph"))), f)
+writeLines(paste("    igraph:", as.character(packageVersion("igraph"))), f)
+writeLines(paste("    RColorBrewer:", as.character(packageVersion("RColorBrewer"))), f)
+writeLines(paste("    ggforce:", as.character(packageVersion("ggforce"))), f)
+writeLines(paste("    ggrepel:", as.character(packageVersion("ggrepel"))), f)
+writeLines(paste("    ggnewscale:", as.character(packageVersion("ggnewscale"))), f)
+close(f)

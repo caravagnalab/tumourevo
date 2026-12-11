@@ -6,13 +6,13 @@ process SAMPLE_MUTATIONS_ANALYSIS {
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e0/e057edad2ef577776755a1397e4831ebe1a375617ad08dab1a0fb2044a3c06c6/data':
         'community.wave.seqera.io/library/bioconductor-complexheatmap_bioconductor-maftools_r-cnaqc_r-dplyr_pruned:ab37afa63a496cf3' }"
-        
+
     input:
     tuple val(meta), path(snv_rds), val(tumour_sample)
     tuple val(meta2), path(maf)
 
     output:
-    tuple val(meta), path("*_tmb.rds"), emit: tmb_rds 
+    tuple val(meta), path("*_tmb.rds"), emit: tmb_rds
     tuple val(meta), path("*_vaf_chr_plot.rds"), path('*_chr_mut.rds'), path('*_driver_oncoprint.rds'), emit: data_stats_rds
     tuple val(meta), path('*_mutations_report.pdf'), emit: mutation_report_pdf
     tuple val(meta), path('*_mutations_per_chr.pdf'), emit: mutations_per_chr
@@ -31,8 +31,9 @@ process SAMPLE_MUTATIONS_ANALYSIS {
     stub:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    
+
     """
+    touch ${prefix}_tmb.rds
     touch ${prefix}_vaf_chr_plot.rds
     touch ${prefix}_chr_mut.rds
     touch ${prefix}_driver_oncoprint.rds

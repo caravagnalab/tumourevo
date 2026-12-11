@@ -358,3 +358,13 @@ ggsave(pl_scores, filename=paste0(opt[["prefix"]], "_scores_clusters.pdf"), widt
 ggsave(pl_signature, filename=paste0(opt[["prefix"]], "_signature_clusters.pdf"), width = wd, height = hg, units = 'in')
 saveRDS(object = list('score' = score_table, 'driver' = table_driver %>% distinct()), file = paste0(opt[["prefix"]], "_scores.rds"))
 saveRDS(object = table_signatures, file = paste0(opt[["prefix"]], "_table_signature.rds"))
+
+
+# Record the versions used by this process.
+f = file("versions.yml", "w")
+writeLines(paste0('"', "$task.process", '":'), f)
+writeLines(paste("    R:", as.character(getRversion())), f)
+writeLines(paste("    tidyverse:", as.character(packageVersion("tidyverse"))), f)
+writeLines(paste("    ggplot2:", as.character(packageVersion("ggplot2"))), f)
+writeLines(paste("    RColorBrewer:", as.character(packageVersion("RColorBrewer"))), f)
+close(f)

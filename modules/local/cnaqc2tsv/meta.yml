@@ -1,0 +1,31 @@
+name: cnaqc2tsv
+description: Convert joined CNAqc results into a tabular file.
+keywords:
+  - tumour evolution
+input:
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - rds_join:
+        type: file
+        description: Rds join. File input.
+    - tumour_samples:
+        type: value
+        description: Tumour samples.
+output:
+  tsv:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_joint_table.tsv":
+          type: file
+          description: Output file for tsv.
+          pattern: "*_joint_table.tsv"
+      - tumour_samples:
+          type: value
+          description: Tumour samples.
+  versions:
+    - versions.yml:
+        type: file
+        description: Output file for versions.
+        pattern: versions.yml

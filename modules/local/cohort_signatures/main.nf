@@ -9,7 +9,7 @@ process COHORT_SIGNATURES {
 
     input:
     tuple val(meta), path(all_fit)
-    
+
     output:
     tuple val(meta), path("*.pdf"), emit: report_cohort_signatures
     tuple val(meta), path("*.rds"), emit: rds_cohort_signatures
@@ -20,7 +20,7 @@ process COHORT_SIGNATURES {
     script:
     def args   = task.ext.args   ?: ""
     def prefix = task.ext.prefix ?: "${meta.id}"
-    
+
     """
     #!/usr/bin/env Rscript
     library(tidyverse)
@@ -87,17 +87,17 @@ process COHORT_SIGNATURES {
     get_tool_exposure <- function(fit_data, tool, sample_ids=NA) {
     if (tool == "sigprofiler") {
         if (is.null(fit_data)) return(NULL)
-        
+
         fit_data <- as.data.frame(fit_data)
         if (!"Samples" %in% colnames(fit_data)) return(NULL)
-        
+
         fit_data <- fit_data %>%
         tibble::column_to_rownames("Samples") %>%
         mutate(across(everything(), as.numeric))
-        
+
         fit_data_norm <- t(apply(fit_data, 1, function(x) if (sum(x) == 0) x else x / sum(x)))
         if (is.vector(fit_data_norm)) {
-        fit_data_norm <- matrix(fit_data_norm, nrow = 1, 
+        fit_data_norm <- matrix(fit_data_norm, nrow = 1,
                                 dimnames = list(rownames(fit_data), colnames(fit_data)))
         }
         fit_data <- as.data.frame(fit_data_norm)
@@ -137,21 +137,21 @@ process COHORT_SIGNATURES {
     if (has_sigprofiler) {
     message("Processing SigProfiler results...")
     for (s in signature_types) {
-        file_sig <- paste0(s, "/", s, "/Suggested_Solution/COSMIC_", s, 
+        file_sig <- paste0(s, "/", s, "/Suggested_Solution/COSMIC_", s,
                         "_Decomposed_Solution/Activities/COSMIC_", s, "_Activities.txt")
         if (file.exists(file_sig)) {
         message("  Found ", s, " activities file")
         sigprofiler_activities <- read.table(file_sig, header = TRUE, sep = "\t")
-        sigprofiler_exposures <- get_tool_exposure(fit_data = sigprofiler_activities, 
+        sigprofiler_exposures <- get_tool_exposure(fit_data = sigprofiler_activities,
                                                     tool = "sigprofiler")
         if (!is.null(sigprofiler_exposures)) {
-            availble_sig[[s]] <- sigprofiler_exposures %>% 
-            tibble::rownames_to_column("sample") %>% 
+            availble_sig[[s]] <- sigprofiler_exposures %>%
+            tibble::rownames_to_column("sample") %>%
             pivot_longer(
                 cols = !starts_with("sample"),
                 names_to = "signature",
                 values_to = "value"
-            ) %>% 
+            ) %>%
             mutate(context = s, tool = "SigProfiler")
         }
         } else {
@@ -169,17 +169,17 @@ process COHORT_SIGNATURES {
     message("Processing SparseSignature results...")
     file_sig <- readRDS(paste0("$prefix","_cosmic_assigned.rds"))
     sprsesignatures_exposures <- file_sig\$remapped_exposures_prop %>% as.data.frame()
-    d_sparsesignatures_all_long <- sprsesignatures_exposures %>% 
-        tibble::rownames_to_column("sample") %>% 
+    d_sparsesignatures_all_long <- sprsesignatures_exposures %>%
+        tibble::rownames_to_column("sample") %>%
         pivot_longer(
         cols = !starts_with("sample"),
         names_to = "signature",
         values_to = "value"
-        ) %>% 
+        ) %>%
         mutate(context = "SBS96", tool = "SparseSignatures")
-    cosmic_assign_sparse_sig <- file_sig\$similarity_matrix %>% 
-        as.data.frame() %>% 
-        rownames_to_column("group") %>% 
+    cosmic_assign_sparse_sig <- file_sig\$similarity_matrix %>%
+        as.data.frame() %>%
+        rownames_to_column("group") %>%
         pivot_longer(
         cols = -group,
         names_to = "signature",
@@ -283,14 +283,14 @@ process COHORT_SIGNATURES {
     ggtitle("Exposure distribution of identified signatures")
 
 
-    frq_cohort_plot <- d_all_signatures %>% 
-    filter(value!=0) %>% 
-    group_by(signature,tool,context) %>% 
-    count() %>% 
-    mutate(signature_freq_cohort=n/tot_samples) %>% 
+    frq_cohort_plot <- d_all_signatures %>%
+    filter(value!=0) %>%
+    group_by(signature,tool,context) %>%
+    count() %>%
+    mutate(signature_freq_cohort=n/tot_samples) %>%
     filter(signature_freq_cohort>=0.6) %>%
     ggplot()+
-    geom_segment(aes(x = signature, y = 0, 
+    geom_segment(aes(x = signature, y = 0,
                     xend = signature, yend = signature_freq_cohort,color=signature)) +
     geom_point(size = 3, aes(x=signature,y=signature_freq_cohort,color=signature)) +
     xlab("Signature") +
@@ -314,25 +314,25 @@ process COHORT_SIGNATURES {
     # Save outputs
     write.table(d_all_signatures, file = paste0("$prefix", "_cohort_signature_exposures.txt"), sep = "\\t", row.names = FALSE, quote = FALSE)
     saveRDS(final_report, file = paste0("$prefix", "_cohort_signature_report.rds"))
-    ggplot2::ggsave(plot = final_report, filename = paste0("$prefix", "_cohort_signature_report.pdf"), 
+    ggplot2::ggsave(plot = final_report, filename = paste0("$prefix", "_cohort_signature_report.pdf"),
                     height = 12,width = 10)
     # Export versions
     f <- file("versions.yml", "w")
     ggplot2_version <- sessionInfo()\$otherPkgs\$ggplot2\$Version
     writeLines(paste0('"', "$task.process", '"', ":"), f)
     writeLines(paste("    ggplot2:", ggplot2_version), f)
-    close(f)    
+    close(f)
     """
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}_cohort_signature_report.pdf
     touch ${prefix}_cohort_signature_report.rds
+    touch ${prefix}_cohort_signature_exposures.txt
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        dplyr: \$(Rscript -e "cat(as.character(packageVersion('dplyr')))")
-        tidyr: \$(Rscript -e "cat(as.character(packageVersion('tidyr')))")
+        ggplot2: \$(Rscript -e "cat(as.character(packageVersion('ggplot2')))")
     END_VERSIONS
     """
 }

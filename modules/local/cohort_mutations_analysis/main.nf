@@ -6,7 +6,7 @@ process COHORT_MUTATIONS {
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
         'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/e0/e057edad2ef577776755a1397e4831ebe1a375617ad08dab1a0fb2044a3c06c6/data':
         'community.wave.seqera.io/library/bioconductor-complexheatmap_bioconductor-maftools_r-cnaqc_r-dplyr_pruned:ab37afa63a496cf3' }"
-        
+
     input:
     tuple val(meta), path(join_cnaqc), val(cnaqc_patients), path(tmb_rds), val(tmb_patients), path(maf)
 
@@ -26,9 +26,10 @@ process COHORT_MUTATIONS {
     stub:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    
+
     """
-    touch ${prefix}_oncoprint.pdf
+    touch ${prefix}_oncoprint_tmb.pdf
+    touch ${prefix}_tmb.pdf
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
