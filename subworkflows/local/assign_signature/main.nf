@@ -41,9 +41,11 @@ workflow ASSIGN_SIGNATURE {
             table_mobster = PREPARE_CLUSTER_MOBSTER.out.signature_table
             ch_versions = ch_versions.mix(PREPARE_CLUSTER_MOBSTER.out.versions)
 
-            input = table_mobster.combine(sigprofiler_fit).combine(genome_path)
-            ASSIGN_CLUSTER_MOBSTER(input, 'mobster')
-            assign_mobster = ASSIGN_CLUSTER_MOBSTER.out.results_sigprofiler
+            if (params.tools.split(",").contains("sigprofiler")) {
+                input = table_mobster.combine(sigprofiler_fit).combine(genome_path)
+                ASSIGN_CLUSTER_MOBSTER(input, 'mobster')
+                assign_mobster = ASSIGN_CLUSTER_MOBSTER.out.results_sigprofiler
+            }
         }
 
         if (params.tools && params.tools.split(",").contains("viber")) {
@@ -60,9 +62,11 @@ workflow ASSIGN_SIGNATURE {
             table_viber = PREPARE_CLUSTER_VIBER.out.signature_table
             ch_versions = ch_versions.mix(PREPARE_CLUSTER_VIBER.out.versions)
 
-            input = table_viber.combine(sigprofiler_fit).combine(genome_path)
-            ASSIGN_CLUSTER_VIBER(input, 'viber')
-            assign_viber = ASSIGN_CLUSTER_VIBER.out.results_sigprofiler
+            if (params.tools.split(",").contains("sigprofiler")) {
+                input = table_viber.combine(sigprofiler_fit).combine(genome_path)
+                ASSIGN_CLUSTER_VIBER(input, 'viber')
+                assign_viber = ASSIGN_CLUSTER_VIBER.out.results_sigprofiler
+            }
         }
 
         if (params.tools && params.tools.split(",").contains("pyclone-vi")) {
@@ -74,9 +78,11 @@ workflow ASSIGN_SIGNATURE {
             table_pyclone = PREPARE_CLUSTER_PYCLONE.out.signature_table
             ch_versions = ch_versions.mix(PREPARE_CLUSTER_PYCLONE.out.versions)
 
-            input = table_pyclone.combine(sigprofiler_fit).combine(genome_path)
-            ASSIGN_CLUSTER_PYCLONE(input, 'pyclonevi')
-            assign_pyclone = ASSIGN_CLUSTER_PYCLONE.out.results_sigprofiler
+            if (params.tools.split(",").contains("sigprofiler")) {
+                input = table_pyclone.combine(sigprofiler_fit).combine(genome_path)
+                ASSIGN_CLUSTER_PYCLONE(input, 'pyclonevi')
+                assign_pyclone = ASSIGN_CLUSTER_PYCLONE.out.results_sigprofiler
+            }
         }
 
     emit:

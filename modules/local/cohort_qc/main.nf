@@ -1,6 +1,7 @@
 process COHORT_QC {
     tag "${meta.id}"
     label 'process_low'
+    label 'error_ignore'
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' ?
@@ -21,7 +22,7 @@ process COHORT_QC {
     task.ext.when == null || task.ext.when
 
     script:
-    
+
     template "main_script.R"
 
     stub:
@@ -42,5 +43,3 @@ process COHORT_QC {
     END_VERSIONS
     """
 }
-
-

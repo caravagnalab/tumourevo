@@ -82,12 +82,12 @@ process SPARSESIGNATURE_ASSIGN {
     }
 
     # Load COSMIC reference
-    cosmic_signatures <- read.delim(cosmic_path, check.names = FALSE) |>
-        tibble::column_to_rownames("Type") |>
+    cosmic_signatures <- read.delim(cosmic_path, check.names = FALSE) %>%
+        tibble::column_to_rownames("Type") %>%
         as.matrix()
 
     # Extract de novo signatures and exposures
-    de_novo_signatures <- t(sparsesig_out[["beta"]]) |> as.matrix()
+    de_novo_signatures <- t(sparsesig_out[["beta"]]) %>% as.matrix()
     de_novo_exposures  <- as.matrix(sparsesig_out[["alpha"]])
     rownames(de_novo_exposures) <- samples
 

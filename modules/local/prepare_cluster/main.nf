@@ -227,7 +227,7 @@ process PREPARE_CLUSTER {
           eps = 1e-9
 
           to_assign_muts = to_assign_muts %>% dplyr::rename(sample = Indiv)
-          mut_data_sample = to_assign_muts %>% filter(sample == !!samples)
+          mut_data_sample = to_assign_muts %>% filter(sample %in% samples)
 
           pi = data_table\$purity %>% unique()
 
