@@ -45,20 +45,21 @@ workflow GENOME_INTERPRETER {
     }
     .groupTuple()
 
-    cohort_tinc = tinc_out.map { meta, file ->
-            meta = meta + [ id: "${meta.dataset}" ]
-            [meta.subMap('dataset', 'id'), file]}
-        .groupTuple()
+    if (params.tools && params.tools.split(",").contains("tinc")) {
+        cohort_tinc = tinc_out.map { meta, file ->
+                meta = meta + [ id: "${meta.dataset}" ]
+                [meta.subMap('dataset', 'id'), file]}
+            .groupTuple()
 
-    cohort_qc_input = cohort_cnaqc.join(cohort_tinc)
+        cohort_qc_input = cohort_cnaqc.join(cohort_tinc)
 
-    COHORT_QC(cohort_qc_input)
-    ch_versions = ch_versions.mix(COHORT_QC.out.versions)
-    summary_table_rds  = COHORT_QC.out.summary_table_rds
-    summary_plot_rds  = COHORT_QC.out.summary_plot_rds
-    summary_report_pdf = COHORT_QC.out.summary_report_pdf
-    summary_cna_segments_rds = COHORT_QC.out.summary_cna_segments_rds
-
+        COHORT_QC(cohort_qc_input)
+        ch_versions = ch_versions.mix(COHORT_QC.out.versions)
+        summary_table_rds  = COHORT_QC.out.summary_table_rds
+        summary_plot_rds  = COHORT_QC.out.summary_plot_rds
+        summary_report_pdf = COHORT_QC.out.summary_report_pdf
+        summary_cna_segments_rds = COHORT_QC.out.summary_cna_segments_rds
+    }
 
     if (params.tools && params.tools.split(",").contains("mobster") && params.tools.split(",").contains("sigprofiler")) {
       def requested_tools = params.tools.split(",")

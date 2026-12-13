@@ -215,6 +215,13 @@ score_table = lapply(tool_list, function(tool) {
                bg_sign=ifelse(is.na(bg_cs) & is_clonal == T, 1, bg_cs),
                n_rel=ifelse(is.na(cs_exp) & is_clonal == T, 1, n_rel)) %>%
         mutate(tool=tool, signature_type=sign_type, patient_id=patient_id)
+    } else if (nrow(final_table_subclonal) > 0 && all(final_table_subclonal\$is_clonal %in% TRUE)) {
+      # A clonal-only fit has no subclonal signatures to compare.
+      # Apply the same clonal scores used when subclonal clusters exist.
+      final_table_subclonal %>%
+        mutate(driver=ifelse(is_driver == F, 0, 1),
+               cs_sign=1, bg_sign=1, n_rel=1,
+               tool=tool, signature_type=sign_type, patient_id=patient_id)
     }
   }) %>% bind_rows()
 }) %>% bind_rows() %>% select(patient_id, cluster_tool, everything())

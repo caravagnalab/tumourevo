@@ -355,7 +355,7 @@ if ("$rds_ctree_pyclone" != ''){
   sample = ctree_pyclone\$samples
 
   driver_tmp = driver %>% filter(tool == 'pyclonevi')
-  table = ctree_pyclone\$drivers %>% select(patientID, cluster, is.driver, is.clonal, `sample`) %>% distinct()
+  table = ctree_pyclone\$drivers %>% select(patientID, cluster, is.driver, is.clonal, any_of(sample)) %>% distinct()
   missing_driver = driver_tmp %>%
     filter(!driver_label %in% ctree_pyclone\$drivers\$variantID) %>%
     select(cluster_tool, driver_label) %>%
@@ -384,7 +384,7 @@ if ("$rds_ctree_viber" != ''){
   sample = ctree_viber\$samples
 
   driver_tmp = driver %>% filter(tool == 'viber')
-  table = ctree_viber\$drivers %>% select(patientID, cluster, is.driver, is.clonal, `sample`) %>% distinct()
+  table = ctree_viber\$drivers %>% select(patientID, cluster, is.driver, is.clonal, any_of(sample)) %>% distinct()
   missing_driver = driver_tmp %>%
     filter(!driver_label %in% ctree_viber\$drivers\$variantID) %>%
     select(cluster_tool, driver_label) %>%
