@@ -1,6 +1,7 @@
 process SAMPLES_TREE {
     tag "$meta.id"
     label "process_low"
+    label "error_ignore"
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
@@ -11,14 +12,14 @@ process SAMPLES_TREE {
     tuple val(meta), path(ctree_obj)
 
     output:
-    tuple val(meta), path("*.pdf"), emit: samples_tree_pdf
-    tuple val(meta), path("*.rds"), emit: samples_tree_rds
+    tuple val(meta), path("*.pdf"), optional: true, emit: samples_tree_pdf
+    tuple val(meta), path("*.rds"), optional: true, emit: samples_tree_rds
     path "versions.yml"           , emit: versions, topic: versions
 
     script:
     def args = task.ext.args ?: ""
     def prefix = task.ext.prefix ?: "${meta.id}"
-    
+
 
     template "main_script.R"
 
@@ -28,7 +29,7 @@ process SAMPLES_TREE {
     """
     touch ${prefix}.pdf
     touch ${prefix}.rds
-    
+
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         ape: \$(Rscript -e "library(ape); cat(as.character(packageVersion('ape')))")

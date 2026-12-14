@@ -2,6 +2,7 @@
 // GENOME INTERPRETER WORKFLOW
 //
 
+include { FORMATTER as INTERPRETER_FORMATTER } from "../../../subworkflows/local/formatter/main"
 include { COHORT_QC } from "../../../modules/local/cohort_qc/main"
 include { COHORT_MUTATIONS } from "../../../modules/local/cohort_mutations_analysis/main"
 include { SUBCLONAL_INTERPRETATION } from "../../../modules/local/subclonal_interpretation/main"
@@ -24,6 +25,9 @@ workflow GENOME_INTERPRETER {
     sparsesignature_assign_cosmic
     ctree_viber
     ctree_pyclone
+    mobster_fits
+    pyclone_fits
+    viber_fits
 
     main:
     ch_versions = Channel.empty()
@@ -33,6 +37,8 @@ workflow GENOME_INTERPRETER {
     summary_report_pdf = null
     report_score = null
     report_signature = null
+    report_reliability = null
+    subclonal_diagnostics = null
     mutation_report = null
     cohort_signatures_pdf = null
     cohort_signatures_rds = null
@@ -107,13 +113,42 @@ workflow GENOME_INTERPRETER {
               [meta, file_lists.flatten()]
           }
 
+      // Collect the fitted models and joint mutation table used by the EPICC
+      // reliability calculations, grouped by the same patient key.
+      ch_mobster_fits = requested_tools.contains("mobster")
+          ? mobster_fits.map { meta, fit ->
+              [meta.subMap('dataset', 'patient') + [id: "${meta.dataset}_${meta.patient}"], fit]
+            }
+          : channel.empty()
+      ch_pyclone_fits = requested_tools.contains("pyclone-vi")
+          ? pyclone_fits.map { meta, fit -> [meta.subMap('dataset', 'patient', 'id'), fit] }
+          : channel.empty()
+      ch_viber_fits = requested_tools.contains("viber")
+          ? viber_fits.map { meta, fit -> [meta.subMap('dataset', 'patient', 'id'), fit] }
+          : channel.empty()
+      ch_fits = ch_mobster_fits.mix(ch_pyclone_fits, ch_viber_fits).groupTuple(by: 0)
+
+      INTERPRETER_FORMATTER(join_cnaqc_out, "rds")
+      ch_versions = ch_versions.mix(INTERPRETER_FORMATTER.out.versions)
+      ch_joint = INTERPRETER_FORMATTER.out.out_data.map { meta, table, samples ->
+          [meta.subMap('dataset', 'patient', 'id'), table]
+      }
+
       subclonal_input = mutation_tables_ch
           .combine(results_sigprofiler_ch, by: 0)
+          .combine(ch_fits, by: 0)
+          .combine(ch_joint, by: 0)
 
-      SUBCLONAL_INTERPRETATION(subclonal_input)
+      SUBCLONAL_INTERPRETATION(
+          subclonal_input,
+          file("${projectDir}/modules/local/subclonal_interpretation/templates/main_script.R"),
+          file("${projectDir}/modules/local/subclonal_interpretation/scripts/interpreter_functions.R")
+      )
       ch_versions = ch_versions.mix(SUBCLONAL_INTERPRETATION.out.versions)
       report_score = SUBCLONAL_INTERPRETATION.out.report_score
       report_signature = SUBCLONAL_INTERPRETATION.out.report_signature
+      report_reliability = SUBCLONAL_INTERPRETATION.out.report_reliability
+      subclonal_diagnostics = SUBCLONAL_INTERPRETATION.out.diagnostics
 
       input_clone_tree = SUBCLONAL_INTERPRETATION.out.rds_score
         .join(SUBCLONAL_INTERPRETATION.out.rds_signature)
@@ -206,6 +241,8 @@ workflow GENOME_INTERPRETER {
     mutation_report
     report_score
     report_signature
+    report_reliability
+    subclonal_diagnostics
     cohort_signatures_pdf
     cohort_signatures_rds
     cohort_signatures_table

@@ -281,16 +281,15 @@ tier_colors <- c(
 
 
 score = readRDS("$rds_score")[['score']] %>%
-  dplyr::rename(cluster = cluster_tool,
-                is_clonal_tool = is_clonal) %>%
+  dplyr::rename(cluster = cluster_tool) %>%
   mutate(tier=case_when(
-    is_clonal_tool                         ~ 'Tier 1',
-    score_all >= .9                        ~ 'Tier 1',
-    score_all >= .55 & score_all <.9       ~ 'Tier 2',
-    score_all >= .2  & score_all <.55      ~ 'Tier 3',
-    score_all <  .2                        ~ 'Tier 4'
+    is_clonal                              ~ 'Tier 1',
+    score_final_min >= .9                        ~ 'Tier 1',
+    score_final_min >= .55 & score_final_min <.9       ~ 'Tier 2',
+    score_final_min >= .2  & score_final_min <.55      ~ 'Tier 3',
+    score_final_min <  .2                        ~ 'Tier 4'
   )) %>%
-  select(cluster,tier,score_all, tool)
+  select(cluster,tier,score_final_min, tool)
 
 driver = readRDS("$rds_score")[['driver']]
 

@@ -36,10 +36,10 @@ parse_args = function(x) {
     x_splt = strsplit(x, split=":")[[1]]
     c(x_splt[1],  paste(x_splt[2:length(x_splt)], collapse=":"))
   })
-  
+
   # Ensure the option vectors are length 2 (key/ value) to catch empty ones
   args_vals = lapply(args_vals, function(z){ length(z) = 2; z})
-  
+
   parsed_args = structure(lapply(args_vals, function(x) x[2]), names = lapply(args_vals, function(x) x[1]))
   parsed_args[! is.na(parsed_args)]
 }
@@ -65,18 +65,18 @@ has_pyclonevi <- grepl("pyclonevi", ctree_file)
 
 plot_tree <- function(tree, description, sample, with_labels = FALSE) {
   tree_labels <- tree[["tip.label"]]
-  
+
   # group = last two "_"-separated elements, e.g. "SPN07_SPN07_1.1" -> "SPN07_1.1"
   group <- sapply(
     strsplit(tree_labels, "_"),
     function(x) paste(tail(x, 2), collapse = "_")
   )
-  
+
   tip_data <- data.frame(label = tree_labels, group = group) %>%
     dplyr::mutate(label_short = sub("^[^_]+_[^_]+_", "", label))
-  
+
   pl_tree <- ggtree::ggtree(tree) %<+% tip_data
-  
+
   if (with_labels) {
     pl_tree <- pl_tree +
       ggtree::geom_tiplab(
@@ -93,7 +93,7 @@ plot_tree <- function(tree, description, sample, with_labels = FALSE) {
     pl_tree <- pl_tree +
       ggtree::geom_tippoint(aes(color = group), size = 3)
   }
-  
+
   pl_tree +
     ggtitle(label = sample, subtitle = description) +
     theme(legend.position = "none")
@@ -111,7 +111,7 @@ plot_ccf_heatmap <- function(ccf_final) {
       cluster    = factor(cluster, levels = rownames(ccf_final)),
       text_color = ifelse(ccf > 0.6, "white", "black")
     )
-  
+
   ggplot(ccf_long, aes(x = cluster, y = label, fill = ccf)) +
     geom_tile(color = "white", linewidth = 0.5) +
     geom_text(aes(label = sprintf("%.2f", ccf), color = text_color), size = 2.5) +
@@ -131,9 +131,9 @@ plot_ccf_heatmap <- function(ccf_final) {
 build_cluster_annotation <- function(ctree_obj, clusters) {
   ccf_df  <- ctree_obj[[1]][["CCF"]]
   drivers <- ctree_obj[[1]][["drivers"]]
-  
+
   annot <- data.frame(cluster = clusters, stringsAsFactors = FALSE)
-  
+
   if ("is.clonal" %in% colnames(ccf_df)) {
     annot <- annot %>%
       dplyr::left_join(
@@ -143,7 +143,7 @@ build_cluster_annotation <- function(ctree_obj, clusters) {
   } else {
     annot[["is.clonal"]] <- NA
   }
-  
+
   if (!is.null(drivers) && nrow(drivers) > 0) {
     driver_info <- drivers %>%
       dplyr::group_by(cluster) %>%
@@ -158,7 +158,7 @@ build_cluster_annotation <- function(ctree_obj, clusters) {
       is.clonal.driver = logical()
     )
   }
-  
+
   annot %>%
     dplyr::left_join(driver_info, by = "cluster") %>%
     dplyr::mutate(
@@ -177,7 +177,7 @@ plot_cluster_annotation <- function(annot, var, track_label, true_color,
       value   = factor(.data[[var]], levels = c(TRUE, FALSE)),
       track   = track_label
     )
-  
+
   p <- ggplot(df, aes(x = cluster, y = track, fill = value)) +
     geom_tile(color = "white", linewidth = 0.5) +
     scale_fill_manual(
@@ -190,7 +190,7 @@ plot_cluster_annotation <- function(annot, var, track_label, true_color,
     scale_y_discrete(position = "right") +
     theme_void() +
     theme(axis.text.y.right = element_text(size = 9, hjust = 0))
-  
+
   if (show_driver_names) {
     p <- p + geom_text(aes(label = driver_label), size = 2.2, na.rm = TRUE)
   }
@@ -219,6 +219,23 @@ if (use_germline) {
 } else {
   ccf_final <- ccf_table
 }
+
+f = file("versions.yml","w")
+ape_version = sessionInfo()\$otherPkgs\$ape\$Version
+dplyr_version = sessionInfo()\$otherPkgs\$dplyr\$Version
+tibble_version = sessionInfo()\$otherPkgs\$tibble\$Version
+ggplot2_version = sessionInfo()\$otherPkgs\$ggplot2\$Version
+ggtree_version = sessionInfo()\$otherPkgs\$ggtree\$Version
+aplot_version = sessionInfo()\$otherPkgs\$aplot\$Version
+writeLines(paste0('"', "$task.process", '"', ":"), f)
+writeLines(paste("    ape:", ape_version), f)
+writeLines(paste("    ggtree:", ggtree_version), f)
+writeLines(paste("    aplot:", aplot_version), f)
+writeLines(paste("    dplyr:", dplyr_version), f)
+writeLines(paste("    tibble:", tibble_version), f)
+writeLines(paste("    ggplot2:", ggplot2_version), f)
+writeLines(paste("    ggtree:", ggtree_version), f)
+close(f)
 
 # Outputs are optional in the module: skip samples that cannot form a tree
 if (ncol(ccf_final) < 3) {
@@ -296,23 +313,3 @@ if (has_viber){
 } else {
   message("No tool available.")
 }
-
-
-
-f = file("versions.yml","w")
-ape_version = sessionInfo()\$otherPkgs\$ape\$Version
-dplyr_version = sessionInfo()\$otherPkgs\$dplyr\$Version
-tibble_version = sessionInfo()\$otherPkgs\$tibble\$Version
-ggplot2_version = sessionInfo()\$otherPkgs\$ggplot2\$Version
-ggtree_version = sessionInfo()\$otherPkgs\$ggtree\$Version
-aplot_version = sessionInfo()\$otherPkgs\$aplot\$Version
-writeLines(paste0('"', "$task.process", '"', ":"), f)
-writeLines(paste("    ape:", ape_version), f)
-writeLines(paste("    ggtree:", ggtree_version), f)
-writeLines(paste("    aplot:", aplot_version), f)
-writeLines(paste("    dplyr:", dplyr_version), f)
-writeLines(paste("    tibble:", tibble_version), f)
-writeLines(paste("    ggplot2:", ggplot2_version), f)
-writeLines(paste("    ggtree:", ggtree_version), f)
-close(f)
-

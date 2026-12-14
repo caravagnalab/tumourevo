@@ -12,6 +12,18 @@ input:
     - results_sigprofiler:
         type: file
         description: Results sigprofiler. File input.
+    - fit_files:
+        type: file
+        description: MOBSTER, VIBER and PyClone-VI fitted models for the patient.
+    - joint_table:
+        type: file
+        description: Per-sample mutation table produced by CNAQC2TSV.
+  - interpreter_script:
+      type: file
+      description: Staged interpreter script.
+  - interpreter_functions:
+      type: file
+      description: Staged reliability and scoring helpers.
 output:
   report_score:
     - - meta:
@@ -29,6 +41,14 @@ output:
           type: file
           description: Output file for report_signature.
           pattern: "*_signature_clusters.pdf"
+  report_reliability:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_reliability_matrix.pdf":
+          type: file
+          description: Cluster reliability factors by tool.
+          pattern: "*_reliability_matrix.pdf"
   rds_score:
     - - meta:
           type: map
@@ -45,6 +65,14 @@ output:
           type: file
           description: Output file for rds_signature.
           pattern: "*_table_signature.rds"
+  diagnostics:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_diagnostics.rds":
+          type: file
+          description: Sample, cluster, signature and driver reliability diagnostics.
+          pattern: "*_diagnostics.rds"
   versions:
     - versions.yml:
         type: file

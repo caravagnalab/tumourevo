@@ -422,6 +422,24 @@ The results of this step are collected in `{pubslish_dir}/signature_deconvolutio
 
 </details>
 
+## Genome interpretation
+
+### Subclonal interpretation
+
+For each patient, the interpreter combines mutation tables, fitted models,
+signature assignments, and per-sample mutation data to calculate cluster
+scores and reliability diagnostics. By default, the final score uses the
+unadjusted score while recording reliability factors and alternative adjusted
+scores.
+
+**Output directory: `{outdir}/genome_interpreter/subclonal_interpretation/<dataset>/<patient>/`**
+
+- `<prefix>_scores.rds`: list containing the cluster score table and driver table.
+- `<prefix>_table_signature.rds`: signature activities and exposures by cluster.
+- `<prefix>_diagnostics.rds`: cluster, sample, tail, signature, and inferred-driver diagnostics, plus the scoring parameters.
+- `<prefix>_scores_clusters.pdf` and `<prefix>_signature_clusters.pdf`: score and signature plots. The score plot shows the warn, mean, and minimum final scores alongside their components; clone-tree tiers use the minimum final score.
+- `<prefix>_reliability_matrix.pdf`: cluster reliability factors for size, read support, mode and fit; `n/a` denotes unavailable values.
+
 ### Pipeline information
 
 <details markdown="1">
