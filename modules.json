@@ -18,12 +18,12 @@
                     },
                     "cnaqc": {
                         "branch": "master",
-                        "git_sha": "0041db49284f44eaeba5b861acdb7d076771d244",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "ctree": {
                         "branch": "master",
-                        "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"],
                         "patch": "modules/nf-core/ctree/ctree.diff"
                     },
@@ -40,28 +40,28 @@
                     },
                     "fastqc": {
                         "branch": "master",
-                        "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "git_sha": "e53065dc88b45d4764d0149f32d76e6270e1c9d6",
                         "installed_by": ["modules"]
                     },
                     "gunzip": {
                         "branch": "master",
-                        "git_sha": "0902eac3012baaf4f9ab6513c8c55acc9353c96c",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "mobster": {
                         "branch": "master",
-                        "git_sha": "a31e49804d5ef8b9babb0afb64d655132247cd34",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"],
                         "patch": "modules/nf-core/mobster/mobster.diff"
                     },
                     "multiqc": {
                         "branch": "master",
-                        "git_sha": "98403d15b0e50edae1f3fec5eae5e24982f1fade",
+                        "git_sha": "772fed86c946e28a6cbf34c5c97967f01250a6d1",
                         "installed_by": ["modules"]
                     },
                     "pyclonevi": {
                         "branch": "master",
-                        "git_sha": "6579da34bf64dbb4736c9a34108177c1d6363430",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "sigprofiler": {
@@ -77,12 +77,12 @@
                     },
                     "tinc": {
                         "branch": "master",
-                        "git_sha": "0d51a4601da86148964f3c6b28709f0f5d047719",
+                        "git_sha": "ab8494845d8b27cab46419f69adf3afa3b352c9d",
                         "installed_by": ["modules"]
                     },
                     "untar": {
                         "branch": "master",
-                        "git_sha": "00ee87ebb541af0008596400ce6d5f66d79d5408",
+                        "git_sha": "44cf6baa3e6e0bf21b0d947642eb90df9e90c40a",
                         "installed_by": ["modules"]
                     },
                     "vcf2maf": {
@@ -93,7 +93,7 @@
                     },
                     "viber": {
                         "branch": "master",
-                        "git_sha": "48c74fe5b0ea96833674e794d563da282e55aab2",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"],
                         "patch": "modules/nf-core/viber/viber.diff"
                     }

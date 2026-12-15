@@ -2,7 +2,7 @@ Changes in component 'nf-core/viber'
 Changes in 'viber/main.nf':
 --- modules/nf-core/viber/main.nf
 +++ modules/nf-core/viber/main.nf
-@@ -1,6 +1,7 @@
+@@ -4,6 +4,7 @@
  process VIBER {
      tag "$meta.id"
      label "process_single"

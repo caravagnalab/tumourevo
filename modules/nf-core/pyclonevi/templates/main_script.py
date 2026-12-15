@@ -30,9 +30,6 @@ print("$tumour_samples")
 def create_pyclone_input(input_data, patient_id, output_data):
     df = pd.read_csv(input_data, sep="\t", header=0)
     df = df[~df["chr"].isin(["chrX", "chrY", "X", "Y"])]
-    
-    
-    df = df[df["blacklisted"] == False]
 
     df = df[~df["blacklisted"]]
 

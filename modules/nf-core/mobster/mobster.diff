@@ -2,7 +2,7 @@ Changes in component 'nf-core/mobster'
 Changes in 'mobster/main.nf':
 --- modules/nf-core/mobster/main.nf
 +++ modules/nf-core/mobster/main.nf
-@@ -1,6 +1,7 @@
+@@ -4,6 +4,7 @@
  process MOBSTER {
      tag "$meta.id"
      label "process_high"

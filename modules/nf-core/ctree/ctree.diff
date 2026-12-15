@@ -2,7 +2,7 @@ Changes in component 'nf-core/ctree'
 Changes in 'ctree/main.nf':
 --- modules/nf-core/ctree/main.nf
 +++ modules/nf-core/ctree/main.nf
-@@ -1,6 +1,7 @@
+@@ -4,6 +4,7 @@
  process CTREE {
      tag "$meta.id"
      label "process_medium"

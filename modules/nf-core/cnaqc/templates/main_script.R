@@ -83,6 +83,7 @@ for ( ao in names(args_opt)){
 }
 opt[["qc_chr"]] = as.logical(toupper(opt[["qc_chr"]]))
 
+# Script #####
 
 # load libraries
 
@@ -142,7 +143,7 @@ pl_exp = ggpubr::annotate_figure(pl_exp, top = ggpubr::text_grob("$tumour_sample
 
 pl_qc = ggpubr::ggarrange(
   plotlist = list(
-    plot_peaks_analysis(tmp_x, what = 'common', empty_plot = FALSE),
+    CNAqc::plot_peaks_analysis(tmp_x, what = 'common', empty_plot = FALSE),
     CNAqc::plot_qc(tmp_x),
     CNAqc::plot_CCF(tmp_x, assembly_plot = TRUE, empty_plot = FALSE)),
   nrow = 3,

@@ -200,4 +200,3 @@ writeLines(paste("    tidyr:", tidyr_version), f)
 writeLines(paste("    ggplot2:", ggplot2_version), f)
 writeLines(paste("    ggpubr:", ggpubr_version), f)
 close(f)
-
