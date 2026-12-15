@@ -50,9 +50,9 @@ dataset1,patient1,sample2,N1,patient1_sample2.vcf.gz,patient1_sample2.vcf.gz.tbi
 | `patient` <br /> _Required_                | **Patient ID**; designates the patient/subject; must be unique for each patient, but one patient can have multiple samples (e.g. from multiple regions or multiple time points).                                        |
 | `tumour_sample` <br /> _Required_          | **Sample ID** for each sample; more than one sample for each subject is possible. Must match the sample ID present in the VCF.                                                                                          |
 | `normal_sample` <br /> _Optional_          | **Normal sample ID** of each sample. Must match the normal sample ID present in the VCF.                                                                                                                                |
-| `vcf` <br /> _Required_                    | Full path to the vcf file from supported vcf callers (Mutect2, Strelka, Platypus, TNscope).                                                                                                                             |
+| `vcf` <br /> _Required_                    | Full path to the vcf file from supported vcf callers (Mutect2, Strelka, Platypus, TNscope, SAGE/PURPLE).                                                                                                                |
 | `tbi` <br /> _Required_                    | Full path to the vcf index (csi or tbi) file.                                                                                                                                                                           |
-| `cna_caller` <br /> _Required_             | Name of the copy number caller used to generate your data (ASCAT, sequenza, Battenberg, facets).                                                                                                                        |
+| `cna_caller` <br /> _Required_             | Name of the copy number caller used to generate your data (ASCAT, sequenza, Battenberg, facets, PURPLE).                                                                                                                |
 | `cna_segments` <br /> _Required_           | Full path to the segmentation files and copy number state from the supported allele-specific copy-number caller.                                                                                                        |
 | `cna_extra` <br /> _Optional_              | Full path to files including the ploidy and purity estimate from the supported copy-number caller.                                                                                                                      |
 | `cancer_type` <br /> _Required_            | Tumour type (either `PANCANCER` or one of the tumour type present in the driver table).                                                                                                                                 |
@@ -106,12 +106,31 @@ dataset1,patient1,sample2,N1,patient1_sample2.vcf.gz,patient1_sample2.vcf.gz.tbi
 
 If you can not include the alignment files in the input csv, the pipeline will run anyway, treating each sample as independent.
 
-#### 3. Filtering data
+#### Hartwig WiGiTS / oncoanalyser input
 
-During the QC step, the pipeline will combine purity, copy number and mutation data to perform quality control on the copy number calls, by applying the [CNAqc algorithm](https://caravagnalab.github.io/CNAqc/). Each segment (for each sample) will be flagged as passing or not passing the QC, in the given combination of estimated purity and ploidy. According to CNAqc, a badly called segment should be recalled with a different purity estimation, in order to obtain more reliable results.
+Somatic outputs from the Hartwig Medical Foundation WiGiTS tools, for example as produced by [nf-core/oncoanalyser](https://nf-co.re/oncoanalyser), can be used directly:
 
-After CNAqc quality control, all the segments (coming from samples of the same patient) are used to build a multi-sample CNAqc object, in which a common segmentation is applied.
-In this way, only those regions that are shared among all samples will be kept in the new object.
+- `vcf` / `tbi`: `<tumour>.purple.somatic.vcf.gz` and its index (SAGE calls annotated by PURPLE)
+- `cna_segments`: `<tumour>.purple.cnv.somatic.tsv`
+- `cna_extra`: `<tumour>.purple.purity.tsv`
+- `cna_caller`: `PURPLE`
+
+The `tumour_sample` and `normal_sample` IDs must match the sample columns of the PURPLE VCF, and `--genome` must match the reference used by oncoanalyser (GRCh38 runs use `chr`-prefixed contigs). Read counts are taken from the SAGE `AD` and `DP` fields, so `PURPLE_AF` is not used. PURPLE allele copy numbers are rounded to the nearest integer, and segments with a negative rounded minor allele copy number are discarded. Multi-allelic records are not supported and must be split first (e.g. `bcftools norm -m -`).
+
+```csv
+dataset,patient,tumour_sample,normal_sample,vcf,tbi,cna_segments,cna_extra,cna_caller,cancer_type
+dataset1,patient1,PATIENT1-T,PATIENT1-N,PATIENT1-T.purple.somatic.vcf.gz,PATIENT1-T.purple.somatic.vcf.gz.tbi,PATIENT1-T.purple.cnv.somatic.tsv,PATIENT1-T.purple.purity.tsv,PURPLE,PANCANCER
+```
+
+#### 3. Filtering data and QC by chromosome
+
+During the QC step, the pipeline will combine purity, copy number and mutation data to perform quality control on the copy number calls, by applying the [CNAqc algorithm](https://caravagnalab.github.io/CNAqc/). Each segment (for each sample) will be flagged as passing or not passing the QC, in the given combination of estimated purity and ploidy.
+
+By default, CNAqc analysis is performed genome-wide. The `--qc_chr` flag can be used to instead run the analysis on a per-chromosome basis.
+
+The `--cnaqc_blacklist_indels` flag allows INDELs to be removed from CNAqc and the subsequent steps. INDELs can produce spurious VAF peaks that confound both the QC and subclonal deconvolution steps, so excluding them can improve the reliability of these analyses.
+
+After CNAqc quality control, all the segments (coming from samples of the same patient) are used to build a multi-sample CNAqc object, in which a common segmentation is applied. In this way, only those regions that are shared among all samples will be kept in the new object.
 It is possible to control whether to include or not in the new segmentation the segments, for each sample, that do not pass the QC test using the `--filter` flag.
 If it is set to true, only QC passing segments for each sample will be used to build the mCNAqc object and will then be passed to the subclonal deconvolution steps. This will lead to exclude some regions of the genome and the mutations that sit on it, but should result in more precise analyses. Otherwise, keeping also the segments that do not pass the QC will result in not losing any mutations but might lead to less precise results in the subclonal deconvolution steps.
 
@@ -160,7 +179,7 @@ Running the pipeline in tumour-only mode:
    - [MOBSTER](https://caravagnalab.github.io/mobster/)
    - [PyClone-VI](https://github.com/Roth-Lab/pyclone-vi)
    - [VIBER](https://caravagnalab.github.io/VIBER/index.html)
-   - [Ctree](https://caravagnalab.github.io/ctree/)
+   - [ctree](https://caravagnalab.github.io/ctree/)
 
 5. **Signature deconvolution**
    - [SparseSignatures](https://github.com/danro9685/SparseSignatures)
@@ -201,7 +220,7 @@ If you wish to repeatedly use the same parameters for multiple runs, rather than
 Pipeline settings can be provided in a `yaml` or `json` file via `-params-file <file>`.
 
 > [!WARNING]
-> Do not use `-c <file>` to specify parameters as this will result in errors. Custom config files specified with `-c` must only be used for [tuning process resource specifications](https://nf-co.re/docs/usage/configuration#tuning-workflow-resources), other infrastructural tweaks (such as output directories), or module arguments (args).
+> Do not use `-c <file>` to specify parameters as this will result in errors. Custom config files specified with `-c` must only be used for [tuning process resource specifications](https://nf-co.re/docs/running/run-pipelines#configuring-pipelines), other infrastructural tweaks (such as output directories), or module arguments (args).
 
 The above pipeline run specified with a params file in yaml format:
 
@@ -281,7 +300,7 @@ If `-profile` is not specified, the pipeline will run locally and expect all sof
 - `apptainer`
   - A generic configuration profile to be used with [Apptainer](https://apptainer.org/)
 - `wave`
-  - A generic configuration profile to enable [Wave](https://seqera.io/wave/) containers. Use together with one of the above (requires Nextflow ` 24.03.0-edge` or later).
+  - A generic configuration profile to enable [Wave](https://seqera.io/wave/) containers. Use together with one of the above (requires Nextflow `24.03.0-edge` or later).
 - `conda`
   - A generic configuration profile to be used with [Conda](https://conda.io/docs/). Please only use Conda as a last resort i.e. when it's not possible to run the pipeline with Docker or Singularity.
 
@@ -301,19 +320,19 @@ Specify the path to a specific config file (this is a core Nextflow command). Se
 
 Whilst the default requirements set within the pipeline will hopefully work for most people and with most input data, you may find that you want to customise the compute resources that the pipeline requests. Each step in the pipeline has a default set of requirements for number of CPUs, memory and time. For most of the pipeline steps, if the job exits with any of the error codes specified [here](https://github.com/nf-core/rnaseq/blob/4c27ef5610c87db00c3c5a3eed10b1d161abf575/conf/base.config#L18) it will automatically be resubmitted with higher resources request (2 x original, then 3 x original). If it still fails after the third attempt then the pipeline execution is stopped.
 
-To change the resource requests, please see the [max resources](https://nf-co.re/docs/usage/configuration#max-resources) and [tuning workflow resources](https://nf-co.re/docs/usage/configuration#tuning-workflow-resources) section of the nf-core website.
+To change the resource requests, please see the [max resources](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#set-max-resources) and [customise process resources](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#customize-process-resources) section of the nf-core website.
 
 ### Custom Containers
 
 In some cases, you may wish to change the container or conda environment used by a pipeline steps for a particular tool. By default, nf-core pipelines use containers and software from the [seqera containers](https://seqera.io/containers/), [biocontainers](https://biocontainers.pro/) or [bioconda](https://bioconda.github.io/) projects. However, in some cases the pipeline specified version maybe out of date.
 
-To use a different container from the default container or conda environment specified in a pipeline, please see the [updating tool versions](https://nf-co.re/docs/usage/configuration#updating-tool-versions) section of the nf-core website.
+To use a different container from the default container or conda environment specified in a pipeline, please see the [updating tool versions](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#update-tool-versions) section of the nf-core website.
 
 ### Custom Tool Arguments
 
 A pipeline might not always support every possible argument or option of a particular tool used in pipeline. Fortunately, nf-core pipelines provide some freedom to users to insert additional parameters that the pipeline does not include by default.
 
-To learn how to provide additional arguments to a particular tool of the pipeline, please see the [customising tool arguments](https://nf-co.re/docs/usage/configuration#customising-tool-arguments) section of the nf-core website.
+To learn how to provide additional arguments to a particular tool of the pipeline, please see the [customising tool arguments](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#modifying-tool-arguments) section of the nf-core website.
 
 ### nf-core/configs
 

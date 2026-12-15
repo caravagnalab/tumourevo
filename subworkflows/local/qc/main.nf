@@ -3,11 +3,10 @@
 //
 
 include { TINC } from '../../../modules/nf-core/tinc/main'
-include { CNAQC } from '../../../modules/nf-core/cnaqc/main'
+include { CNAQC as CNAQC } from '../../../modules/nf-core/cnaqc/main'
 include { JOIN_CNAQC } from '../../../modules/local/join_cnaqc/main'
-include { QC_BY_CHR } from '../../../modules/local/cnaqc_by_chr/main'
-include { JOIN_CNAQC_BY_CHR } from '../../../modules/local/join_cnaqc_by_chr/main'
-
+include { CNAQC as CNAQC_BY_CHR } from '../../../modules/nf-core/cnaqc/main'
+include { JOIN_CNAQC as JOIN_CNAQC_BY_CHR } from '../../../modules/local/join_cnaqc/main'
 
 workflow QC {
     take:
@@ -34,28 +33,32 @@ workflow QC {
             csv_tinc = TINC.out.tinc_csv
         }
 
+        // set the input for cnaqc
         input_cnaqc = input.map{meta, cna, snv ->
                 def sample =  meta.tumour_sample
                 [meta, snv, cna, sample]
         }
 
-        CNAQC(input_cnaqc)
-        ch_versions = ch_versions.mix(CNAQC.out.versions)
-        
+        // check if the flag is set to true or not
+
         if(params.qc_chr == true) {
 
-            in_qc_by_chr = CNAQC.out.qc_rds.map{ meta, rds ->
-                def sample = meta.tumour_sample
-                [meta, rds, sample]
-            }
-            QC_BY_CHR(in_qc_by_chr)
+            CNAQC_BY_CHR(input_cnaqc)
 
-            plot_cnaqc_by_chr_qc_pdf = QC_BY_CHR.out.plot_pdf_qc_by_chr
-            plot_cnaqc_by_chr_qc = QC_BY_CHR.out.plot_qc_by_chr
-            rds_cnaqc_by_chr = QC_BY_CHR.out.qc_rds
-            ch_versions = ch_versions.mix(QC_BY_CHR.out.versions)
-            
-            in_join_cnaqc = QC_BY_CHR.out.qc_rds.map{ meta, rds ->
+            plot_cnaqc_by_chr_qc_pdf = CNAQC_BY_CHR.out.plot_pdf_qc_by_chr
+            plot_cnaqc_by_chr_qc = CNAQC_BY_CHR.out.plot_qc_by_chr
+            rds_cnaqc_by_chr = CNAQC_BY_CHR.out.qc_rds
+            ch_versions = ch_versions.mix(CNAQC_BY_CHR.out.versions)
+
+            // emit results from whole genome analysis
+            rds_cnaqc = CNAQC_BY_CHR.out.qc_rds
+            plot_cnaqc_data_rds = CNAQC_BY_CHR.out.data_plot_rds
+            plot_cnaqc_qc_rds = CNAQC_BY_CHR.out.qc_plot_rds
+            plot_cnaqc_data = CNAQC_BY_CHR.out.plot_pdf_data
+            plot_cnaqc_qc = CNAQC_BY_CHR.out.plot_pdf_qc
+
+            // join by chromosomes
+            in_join_cnaqc = CNAQC_BY_CHR.out.qc_by_chr_rds.map{ meta, rds ->
                 def sample = meta.tumour_sample
                 meta = meta + [id: "${meta.dataset}_${meta.patient}"]
                 [meta.subMap('dataset', 'patient', 'id'), rds, sample]}
@@ -68,6 +71,16 @@ workflow QC {
             ch_versions = ch_versions.mix(JOIN_CNAQC_BY_CHR.out.versions)
 
         } else {
+
+            CNAQC(input_cnaqc)
+            ch_versions = ch_versions.mix(CNAQC.out.versions)
+
+            rds_cnaqc = CNAQC.out.qc_rds
+            plot_cnaqc_data_rds = CNAQC.out.data_plot_rds
+            plot_cnaqc_qc_rds = CNAQC.out.qc_plot_rds
+            plot_cnaqc_data = CNAQC.out.plot_pdf_data
+            plot_cnaqc_qc = CNAQC.out.plot_pdf_qc
+
             in_join_cnaqc = CNAQC.out.qc_rds.map{ meta, rds ->
                 def sample = meta.tumour_sample
                 meta = meta + [id: "${meta.dataset}_${meta.patient}"]
@@ -82,13 +95,11 @@ workflow QC {
         }
 
     emit:
-        
-        // emits always the same elements, but slightly different based on if the qc is run by chr or not
-        rds_cnaqc = CNAQC.out.qc_rds
-        plot_cnaqc_data_rds = CNAQC.out.data_plot_rds
-        plot_cnaqc_qc_rds = CNAQC.out.qc_plot_rds
-        plot_cnaqc_data = CNAQC.out.plot_pdf_data
-        plot_cnaqc_qc = CNAQC.out.plot_pdf_qc
+        rds_cnaqc
+        plot_cnaqc_data_rds
+        plot_cnaqc_qc_rds
+        plot_cnaqc_data
+        plot_cnaqc_qc
 
         plot_rds_tinc
         rds_tinc
@@ -98,6 +109,9 @@ workflow QC {
         plot_cnaqc_by_chr_qc
         plot_cnaqc_by_chr_qc_pdf
         rds_cnaqc_by_chr
+
+        join_cnaqc_ALL
+        join_cnaqc_PASS
 
         join_cnaqc_ALL
         join_cnaqc_PASS

@@ -54,9 +54,9 @@ if ( grepl(".rds\$", tolower("$rds_join")) ) {
                                  table_s = shared[[sample_name]] %>%
                                    # CNAqc::subset_by_segment_karyotype("1:1") %>%
                                    CNAqc::Mutations() %>%
-                                   dplyr::filter(karyotype=="1:1") %>% 
+                                   dplyr::filter(karyotype=="1:1") %>%
                                    dplyr::mutate(sample_id=sample_name) %>%
-                                   dplyr::filter(blacklisted==FALSE) 
+                                   dplyr::filter(blacklisted==FALSE)
                                  if (nrow(table_s) == 0) {
                                    cli::cli_alert_warning("Sample {sample_name} has no diploid mutations!")
                                  }
@@ -72,9 +72,9 @@ if ( grepl(".rds\$", tolower("$rds_join")) ) {
                                CNAqc::subset_by_segment_karyotype("1:1") %>%
                                CNAqc::Mutations() %>%
                                dplyr::mutate(sample_id=sample_name) %>%
-                               dplyr::filter(chr %in% c(paste0('chr', 1:22), as.character(1:22))) %>% 
+                               dplyr::filter(chr %in% c(paste0('chr', 1:22), as.character(1:22))) %>%
                                dplyr::filter(blacklisted==FALSE)
-                             
+
                              if (nrow(table_s) == 0) {
                                cli::cli_alert_warning("Sample {sample_name} has no diploid mutations!")
                              }
@@ -83,13 +83,13 @@ if ( grepl(".rds\$", tolower("$rds_join")) ) {
     } else {
       cli::cli_alert_warning("Object of class {class(input_obj)} not supported.")
       return()
-    }   
+    }
   }
 } else {
   joint_table = read.csv("$rds_join")
-  joint_table = joint_table %>% 
-    dplyr::filter(karyotype=="1:1") %>% 
-    dplyr::filter(chr %in% c(paste0('chr', 1:22), as.character(1:22))) %>% 
+  joint_table = joint_table %>%
+    dplyr::filter(karyotype=="1:1") %>%
+    dplyr::filter(chr %in% c(paste0('chr', 1:22), as.character(1:22))) %>%
     dplyr::filter(blacklisted==FALSE)
 }
 

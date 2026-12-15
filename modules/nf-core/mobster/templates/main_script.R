@@ -41,7 +41,7 @@ if ( grepl(".rds\$", tolower("$rds_join")) ) {
   obj = readRDS("$rds_join")
   if (as.logical(opt[["qc_chr"]])){
     chroms <- intersect(names(obj), paste0("chr", 1:22))
-    joint_table <- lapply(chroms,function(c){
+    input_table <- lapply(chroms,function(c){
       original = obj[[c]] %>% get_sample(sample=samples, which_obj="original")
       joint_table_chr = lapply(names(original),
                                function(sample_name) {
@@ -49,9 +49,9 @@ if ( grepl(".rds\$", tolower("$rds_join")) ) {
                                  table_s = original[[sample_name]] %>%
                                    # CNAqc::subset_by_segment_karyotype("1:1") %>%
                                    CNAqc::Mutations() %>%
-                                   dplyr::filter(karyotype=="1:1") %>% 
+                                   dplyr::filter(karyotype=="1:1") %>%
                                    dplyr::mutate(sample_id=sample_name, purity=purity) %>%
-                                   dplyr::filter(blacklisted==FALSE) 
+                                   dplyr::filter(blacklisted==FALSE)
                                  if (nrow(table_s) == 0) {
                                    cli::cli_alert_warning("Sample {sample_name} has no diploid mutations!")
                                  }
@@ -68,8 +68,8 @@ if ( grepl(".rds\$", tolower("$rds_join")) ) {
                                # keep only mutations on the diploid karyotype
                                CNAqc::subset_by_segment_karyotype("1:1") %>%
                                CNAqc::Mutations() %>%
-                               dplyr::mutate(sample_id=sample_name, purity=purity) %>% 
-                               dplyr::filter(blacklisted==FALSE) 
+                               dplyr::mutate(sample_id=sample_name, purity=purity) %>%
+                               dplyr::filter(blacklisted==FALSE)
                              if (nrow(table_s) == 0) {
                                cli::cli_alert_warning("Sample {sample_name} has no diploid mutations!")
                              }
@@ -81,9 +81,9 @@ if ( grepl(".rds\$", tolower("$rds_join")) ) {
   }
 } else {
   input_table = read.csv("$rds_join")
-  input_table = input_table %>% 
-    dplyr::filter(karyotype=="1:1") %>% 
-    dplyr::filter(chr %in% c(paste0('chr', 1:22), as.character(1:22))) %>% 
+  input_table = input_table %>%
+    dplyr::filter(karyotype=="1:1") %>%
+    dplyr::filter(chr %in% c(paste0('chr', 1:22), as.character(1:22))) %>%
     dplyr::filter(blacklisted==FALSE)
 }
 
@@ -97,10 +97,8 @@ run_mobster_fit = function(joint_table, descr) {
     # remove mutations with VAF < min_VAF
     inp_tb = joint_table %>%
         dplyr::filter(VAF < 1) %>%
-        #dplyr::mutate(adj_VAF=VAF/!!purity) %>%
         dplyr::filter(VAF>=as.numeric(opt[["min_VAF"]])) %>%
-        dplyr::filter(karyotype=="1:1") #%>%
-        #dplyr::select(-adj_VAF)
+        dplyr::filter(karyotype=="1:1")
 
     mobster_fit(x = inp_tb,
                 K = eval(parse(text=opt[["K"]])),

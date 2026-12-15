@@ -7,11 +7,11 @@
 
 [![Open in GitHub Codespaces](https://img.shields.io/badge/Open_In_GitHub_Codespaces-black?labelColor=grey&logo=github)](https://github.com/codespaces/new/nf-core/tumourevo)
 [![GitHub Actions CI Status](https://github.com/nf-core/tumourevo/actions/workflows/nf-test.yml/badge.svg)](https://github.com/nf-core/tumourevo/actions/workflows/nf-test.yml)
-[![GitHub Actions Linting Status](https://github.com/nf-core/tumourevo/actions/workflows/linting.yml/badge.svg)](https://github.com/nf-core/tumourevo/actions/workflows/linting.yml)[![AWS CI](https://img.shields.io/badge/CI%20tests-full%20size-FF9900?labelColor=000000&logo=Amazon%20AWS)](https://nf-co.re/tumourevo/results)[![Cite with Zenodo](http://img.shields.io/badge/DOI-10.5281/zenodo.XXXXXXX-1073c8?labelColor=000000)](https://doi.org/10.5281/zenodo.XXXXXXX)
+[![GitHub Actions Linting Status](https://github.com/nf-core/tumourevo/actions/workflows/linting.yml/badge.svg)](https://github.com/nf-core/tumourevo/actions/workflows/linting.yml)[![AWS CI](https://img.shields.io/badge/CI%20tests-full%20size-FF9900?labelColor=000000&logo=Amazon%20AWS)](https://nf-co.re/tumourevo/results)[![Cite with Zenodo](http://img.shields.io/badge/DOI-10.5281/zenodo.23098067-1073c8?labelColor=000000)](https://doi.org/10.5281/zenodo.23098067)
 [![nf-test](https://img.shields.io/badge/unit_tests-nf--test-337ab7.svg)](https://www.nf-test.com)
 
-[![Nextflow](https://img.shields.io/badge/version-%E2%89%A525.04.0-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)
-[![nf-core template version](https://img.shields.io/badge/nf--core_template-3.5.1-green?style=flat&logo=nfcore&logoColor=white&color=%2324B064&link=https%3A%2F%2Fnf-co.re)](https://github.com/nf-core/tools/releases/tag/3.5.1)
+[![Nextflow](https://img.shields.io/badge/version-%E2%89%A525.10.4-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)
+[![nf-core template version](https://img.shields.io/badge/nf--core_template-4.2.1-green?style=flat&logo=nfcore&logoColor=white&color=%2324B064&link=https%3A%2F%2Fnf-co.re)](https://github.com/nf-core/tools/releases/tag/4.2.1)
 [![run with conda](http://img.shields.io/badge/run%20with-conda-3EB049?labelColor=000000&logo=anaconda)](https://docs.conda.io/en/latest/)
 [![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?labelColor=000000&logo=docker)](https://www.docker.com/)
 [![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c.svg?labelColor=000000)](https://sylabs.io/docs/)
@@ -33,6 +33,7 @@ installed from [nf-core/modules](https://github.com/nf-core/modules) in order to
 The tumourevo pipeline supports variant annotation, driver annotation, quality control processes, subclonal deconvolution and signature deconvolution analysis through various tools.
 It can be used to analyse both single sample experiments and longitudinal/multi-region assays, in which multiple samples of the same patient are avaiable.
 As input, you must provide at least information on the samples, the VCF file from one of the supported callers and the output of one of the supported copy number caller.
+Supported variant callers are Mutect2, Strelka, Platypus, TNscope and SAGE/PURPLE; supported copy number callers are ASCAT, Sequenza, Battenberg, FACETS and PURPLE, so the somatic outputs of Hartwig's WiGiTS tools (for example from [nf-core/oncoanalyser](https://nf-co.re/oncoanalyser)) can be used directly.
 By default, if multiple samples from the same patient are provided, they will be analysed in a multivariate framework (which affects in particular the subclonal deconvolution deconvolution steps)
 to retrieve information useful in the reconstruction of the evolutionary process. Depending on the variant calling strategy (single sample or multi sample) and the provided input files,
 different strategies will be applied.
@@ -45,12 +46,11 @@ different strategies will be applied.
 - Subclonal Deconvolution (`PyClone`, `MOBSTER`, `VIBER`)
 - Clone Tree Inference (`ctree`)
 - Signature Deconvolution (`SparseSignatures`, `SigProfiler`)
-- Genome Interpreter
 
 ## Usage
 
 > [!NOTE]
-> If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/usage/installation) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/usage/introduction#how-to-run-a-pipeline) with `-profile test` before running the workflow on actual data.
+> If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/get_started/environment_setup/overview) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test` before running the workflow on actual data.
 
 First, prepare a samplesheet with your input data that looks as follows:
 
@@ -74,8 +74,7 @@ nextflow run nf-core/tumourevo \
 ```
 
 > [!WARNING]
-> Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any
-> configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/usage/getting_started/configuration#custom-configuration-files).
+> Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/running/run-pipelines#using-parameter-files).
 
 For more details and further functionality, please refer to the [usage documentation](https://nf-co.re/tumourevo/usage) and the [parameter documentation](https://nf-co.re/tumourevo/parameters).
 
@@ -87,15 +86,41 @@ For more details about the output files and reports, please refer to the
 
 ## Credits
 
-nf-core/tumourevo was originally written by Nicola Calonaci, Elena Buscaroli, Katsiaryna Davydzenka, Giorgia Gandolfi, Virginia Gazziero, Brandon Hastings, Davide Rambaldi, Rodolfo Tolloi, Lucrezia Valeriani and Giulio Caravagna.
+nf-core/tumourevo was originally written by Elena Buscaroli, Katsiaryna Davydzenka, Giorgia Gandolfi, Virginia Gazziero, Lucrezia Valeriani, Nicola Calonaci and Giulio Caravagna at [Cancer Data Science Laboratory](https://www.caravagnalab.org) at University of Trieste with the support of AIRC, Orfeo HPC platform at AREA Science Park and Human Technopole.
+
+Main developers:
+
+- [Elena Buscaroli](https://github.com/elena-buscaroli)
+- [Katsiaryna Davydzenka](https://github.com/kdavydzenka)
+- [Giorgia Gandolfi](https://github.com/giorgiagandolfi)
+- [Virginia Gazziero](https://github.com/vvvirgy)
+- [Lucrezia Valeriani](https://github.com/valerianilucrezia)
+- [Nicola Calonaci](https://github.com/nicola-calonaci)
+
+We thank the following people for their assistance in the development of this pipeline:
+
+- [Rodolfo Tolloi](https://github.com/RodTol)
+- [Davide Rambaldi](https://github.com/tucano)
+- [Brandon Hasting](https://github.com/brandon-hastings)
+- [Chela James](https://github.com/chelauk)
+- [Maxime U Garcia](https://github.com/maxulysse)
+- [Raquel Manzano](https://github.com/RaqManzano)
+- [Phil Ewels](https://github.com/ewels)
+- [Simon Pearce](https://github.com/SPPearce)
+- [Matthias Hörtenhuber](https://github.com/mashehu)
+- [Friederike Hanssen](https://github.com/FriederikeHanssen)
+
+We acknowledge Andrea Sottoriva, Trevor Graham, Guido Sanguinetti, Giovanni Tonon, Stefano Cozzini, Niccolò Tosato and Alberto Cazzaniga.
 
 ## Contributions and Support
 
-If you would like to contribute to this pipeline, please see the [contributing guidelines](.github/CONTRIBUTING.md).
+If you would like to contribute to this pipeline, please see the [contributing guidelines](docs/CONTRIBUTING.md).
 
 For further information or help, don't hesitate to get in touch on the [Slack `#tumourevo` channel](https://nfcore.slack.com/channels/tumourevo) (you can join with [this invite](https://nf-co.re/join/slack)).
 
 ## Citations
+
+You can cite the tumourevo zenodo record for a specific version using the following [doi: 10.5281/zenodo.23098067](https://doi.org/10.5281/zenodo.23098067)
 
 An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
 
