@@ -55,7 +55,7 @@ ctree_file   <- '$ctree_obj'
 sample       <- '$meta.id'
 outprefix    <- opt[["prefix"]]
 method       <- opt[["clustering_method"]]
-use_germline <- as.logical(opt[["use_germline"]])
+use_germline <- as.logical(toupper(opt[["use_germline"]]))
 
 has_viber     <- grepl("VIBER",     ctree_file)
 has_pyclonevi <- grepl("pyclonevi", ctree_file)

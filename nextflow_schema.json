@@ -596,15 +596,8 @@
         }
     ],
     "properties": {
-        "qc_chr": {
-            "type": "boolean"
-        },
         "viber_heuristic": {
             "type": "boolean"
-        },
-        "cnaqc_indels_lenght": {
-            "type": "string",
-            "default": "NULL"
         },
         "mut_sequenced_mb": {
             "type": "integer",
@@ -615,8 +608,8 @@
             "default": "average"
         },
         "samples_tree_germline": {
-            "type": "string",
-            "default": "TRUE"
+            "type": "boolean",
+            "default": true
         }
     }
 }
