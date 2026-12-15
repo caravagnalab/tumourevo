@@ -594,7 +594,7 @@
                 },
                 "igenomes_base": {
                     "type": "string",
-                    "default": "s3://ngi-igenomes/igenomes/"
+                    "default": "s3://ngi-igenomes/igenomes"
                 },
                 "config_profile_url": {
                     "type": "boolean",
@@ -695,5 +695,29 @@
         {
             "$ref": "#/$defs/other"
         }
-    ]
+    ],
+    "properties": {
+        "qc_chr": {
+            "type": "boolean"
+        },
+        "viber_heuristic": {
+            "type": "boolean"
+        },
+        "cnaqc_indels_lenght": {
+            "type": "string",
+            "default": "NULL"
+        },
+        "mut_sequenced_mb": {
+            "type": "integer",
+            "default": 3100000000
+        },
+        "samples_tree_clustering": {
+            "type": "string",
+            "default": "average"
+        },
+        "samples_tree_germline": {
+            "type": "string",
+            "default": "TRUE"
+        }
+    }
 }
