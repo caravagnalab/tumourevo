@@ -1,0 +1,74 @@
+name: sample_mutations_analysis
+description: Summarise sample mutations and tumour mutational burden.
+keywords:
+  - tumour evolution
+input:
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - snv_rds:
+        type: file
+        description: Snv rds. File input.
+    - tumour_sample:
+        type: value
+        description: Tumour sample.
+  - - meta2:
+        type: map
+        description: Sample metadata.
+    - maf:
+        type: file
+        description: Maf. File input.
+output:
+  tmb_rds:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_tmb.rds":
+          type: file
+          description: Output file for tmb_rds.
+          pattern: "*_tmb.rds"
+  data_stats_rds:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_vaf_chr_plot.rds":
+          type: file
+          description: Output file for data_stats_rds.
+          pattern: "*_vaf_chr_plot.rds"
+      - "*_chr_mut.rds":
+          type: file
+          description: Output file for data_stats_rds.
+          pattern: "*_chr_mut.rds"
+      - "*_driver_oncoprint.rds":
+          type: file
+          description: Output file for data_stats_rds.
+          pattern: "*_driver_oncoprint.rds"
+  mutation_report_pdf:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_mutations_report.pdf":
+          type: file
+          description: Output file for mutation_report_pdf.
+          pattern: "*_mutations_report.pdf"
+  mutations_per_chr:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_mutations_per_chr.pdf":
+          type: file
+          description: Output file for mutations_per_chr.
+          pattern: "*_mutations_per_chr.pdf"
+  driver_oncoprint_plot_pdf:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_driver_oncoprint.pdf":
+          type: file
+          description: Output file for driver_oncoprint_plot_pdf.
+          pattern: "*_driver_oncoprint.pdf"
+  versions:
+    - versions.yml:
+        type: file
+        description: Output file for versions.
+        pattern: versions.yml

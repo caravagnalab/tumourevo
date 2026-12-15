@@ -1,0 +1,28 @@
+name: prepare_cluster
+description: Prepare cluster mutation tables for signature analysis.
+keywords:
+  - tumour evolution
+input:
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - fit:
+        type: file
+        description: Fit. File input.
+    - data:
+        type: file
+        description: Data. File input.
+output:
+  signature_table:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*.txt":
+          type: file
+          description: Output file for signature_table.
+          pattern: "*.txt"
+  versions:
+    - versions.yml:
+        type: file
+        description: Output file for versions.
+        pattern: versions.yml

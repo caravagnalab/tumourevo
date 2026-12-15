@@ -113,5 +113,8 @@ workflow QC {
         join_cnaqc_ALL
         join_cnaqc_PASS
 
+        join_cnaqc_ALL
+        join_cnaqc_PASS
+        
         versions = ch_versions
 }

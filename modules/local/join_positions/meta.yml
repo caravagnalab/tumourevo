@@ -1,0 +1,31 @@
+name: join_positions
+description: Add pileup information for shared mutation positions.
+keywords:
+  - tumour evolution
+input:
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - rds:
+        type: file
+        description: Rds. File input.
+    - vcf_pileup:
+        type: file
+        description: Vcf pileup. File input.
+    - positions:
+        type: file
+        description: Positions. File input.
+output:
+  rds:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*.rds":
+          type: file
+          description: Output file for rds.
+          pattern: "*.rds"
+  versions:
+    - versions.yml:
+        type: file
+        description: Output file for versions.
+        pattern: versions.yml

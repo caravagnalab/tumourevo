@@ -1,0 +1,42 @@
+name: join_cnaqc_by_chr
+description: Combine sample CNAqc objects with chromosome-level quality control.
+keywords:
+  - tumour evolution
+input:
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - rds_list:
+        type: file
+        description: Rds list. File input.
+    - tumour_samples:
+        type: value
+        description: Tumour samples.
+output:
+  rds_all:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*ALL.rds":
+          type: file
+          description: Output file for rds_all.
+          pattern: "*ALL.rds"
+      - tumour_samples:
+          type: value
+          description: Tumour samples.
+  rds_pass:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*PASS.rds":
+          type: file
+          description: Output file for rds_pass.
+          pattern: "*PASS.rds"
+      - tumour_samples:
+          type: value
+          description: Tumour samples.
+  versions:
+    - versions.yml:
+        type: file
+        description: Output file for versions.
+        pattern: versions.yml

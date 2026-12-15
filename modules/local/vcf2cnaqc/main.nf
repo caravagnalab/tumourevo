@@ -24,11 +24,11 @@ process VCF2CNAQC {
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.rds
+    touch ${prefix}_snv.rds
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        cnaqc: \$(Rscript -e "cat(as.character(packageVersion('CNAqc')))")
+        tidyr: \$(Rscript -e "cat(as.character(packageVersion('tidyr')))")
         vcfR: \$(Rscript -e "cat(as.character(packageVersion('vcfR')))")
         dplyr: \$(Rscript -e "cat(as.character(packageVersion('dplyr')))")
     END_VERSIONS

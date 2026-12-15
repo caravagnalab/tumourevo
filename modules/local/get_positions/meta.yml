@@ -1,0 +1,25 @@
+name: get_positions
+description: Collect mutation positions from sample RDS objects.
+keywords:
+  - tumour evolution
+input:
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - rds_list:
+        type: file
+        description: Rds list. File input.
+output:
+  all_pos:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_all_positions.rds":
+          type: file
+          description: Output file for all_pos.
+          pattern: "*_all_positions.rds"
+  versions:
+    - versions.yml:
+        type: file
+        description: Output file for versions.
+        pattern: versions.yml

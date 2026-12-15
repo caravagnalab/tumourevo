@@ -1,0 +1,44 @@
+name: cnaqc_by_chr
+description: Calculate chromosome-level quality control from CNAqc results.
+keywords:
+  - tumour evolution
+input:
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - cnaqc_rds:
+        type: file
+        description: Cnaqc rds. File input.
+    - tumour_sample:
+        type: value
+        description: Tumour sample.
+output:
+  qc_rds:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_by_chr_qc.rds":
+          type: file
+          description: Output file for qc_rds.
+          pattern: "*_by_chr_qc.rds"
+  plot_qc_by_chr:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_by_chr_qc_plot.rds":
+          type: file
+          description: Output file for plot_qc_by_chr.
+          pattern: "*_by_chr_qc_plot.rds"
+  plot_pdf_qc_by_chr:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*_by_chr_qc.pdf":
+          type: file
+          description: Output file for plot_pdf_qc_by_chr.
+          pattern: "*_by_chr_qc.pdf"
+  versions:
+    - versions.yml:
+        type: file
+        description: Output file for versions.
+        pattern: versions.yml

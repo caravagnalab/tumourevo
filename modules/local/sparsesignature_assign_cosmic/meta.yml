@@ -1,0 +1,34 @@
+name: sparsesignature_assign_cosmic
+description: Assign extracted mutational signatures to COSMIC reference signatures.
+keywords:
+  - tumour evolution
+input:
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - signatures_nmfOut_rds:
+        type: file
+        description: Signatures nmfout rds. File input.
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - signatures_mutCounts_rds:
+        type: file
+        description: Signatures mutcounts rds. File input.
+  - genome:
+      type: value
+      description: Genome.
+output:
+  sparsesignature_assigned:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*.rds":
+          type: file
+          description: Output file for sparsesignature_assigned.
+          pattern: "*.rds"
+  versions:
+    - versions.yml:
+        type: file
+        description: Output file for versions.
+        pattern: versions.yml

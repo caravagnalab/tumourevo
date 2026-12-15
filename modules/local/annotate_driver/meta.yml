@@ -1,0 +1,28 @@
+name: annotate_driver
+description: Annotate mutations with driver gene information.
+keywords:
+  - tumour evolution
+input:
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - rds:
+        type: file
+        description: Rds. File input.
+    - driver_list:
+        type: file
+        description: Driver list. File input.
+output:
+  rds:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*.rds":
+          type: file
+          description: Output file for rds.
+          pattern: "*.rds"
+  versions:
+    - versions.yml:
+        type: file
+        description: Output file for versions.
+        pattern: versions.yml

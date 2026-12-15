@@ -1,0 +1,52 @@
+name: cohort_qc
+description: Summarise copy-number and contamination quality control across a cohort.
+keywords:
+  - tumour evolution
+input:
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - cnaqc_rds_files:
+        type: file
+        description: Cnaqc rds files. File input.
+    - tinc_rds_files:
+        type: file
+        description: Tinc rds files. File input.
+output:
+  summary_table_rds:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*.qc_summary.rds":
+          type: file
+          description: Output file for summary_table_rds.
+          pattern: "*.qc_summary.rds"
+  summary_cna_segments_rds:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*.cna_segments.rds":
+          type: file
+          description: Output file for summary_cna_segments_rds.
+          pattern: "*.cna_segments.rds"
+  summary_plot_rds:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*.qc_plot.rds":
+          type: file
+          description: Output file for summary_plot_rds.
+          pattern: "*.qc_plot.rds"
+  summary_report_pdf:
+    - - meta:
+          type: map
+          description: Sample metadata.
+      - "*.qc_report.pdf":
+          type: file
+          description: Output file for summary_report_pdf.
+          pattern: "*.qc_report.pdf"
+  versions:
+    - versions.yml:
+        type: file
+        description: Output file for versions.
+        pattern: versions.yml
