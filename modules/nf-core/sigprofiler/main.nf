@@ -1,11 +1,14 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process SIGPROFILER {
     tag "$meta.id"
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5f/5fb22903af2da5fd1747c02f514afcd9878809760f9f32543b11a0f233d8aa83/data' :
-        'community.wave.seqera.io/library/python_pip_sigprofilerassignment_sigprofilerextractor_pruned:ba7b67176e1074c6'}"
+        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f8/f873d1079da76c439eee3567caa4156b67fd39fc04be14684c6d9b6741552d03/data' :
+        'community.wave.seqera.io/library/numpy_pip_python_sigprofilerassignment_pruned:4496e590eb395815'}"
 
     input:
     tuple val(meta), path(tsv_list, stageAs: '*.tsv')

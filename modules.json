@@ -66,7 +66,7 @@
                     },
                     "sigprofiler": {
                         "branch": "master",
-                        "git_sha": "2a355c816f06b834fadd05fd444cbea171f7bdee",
+                        "git_sha": "f2ffb649c605dc4cfafa540958e1d3a01273967d",
                         "installed_by": ["modules"]
                     },
                     "sparsesignatures": {
